@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图书馆借还｜英语自主练习</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px 16px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "Microsoft YaHei", sans-serif;
+    background: #f4f6fa;
+    color: #263247;
+    line-height: 1.65;
+    direction: ltr;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #405d91, #6688bd);
+    color: white;
+    border-radius: 18px;
+    padding: 26px 22px;
+    margin-bottom: 18px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: rgba(255,255,255,.18);
+    padding: 3px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 25px;
+    margin: 0 0 8px;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 14px;
+    color: #edf2fb;
+  }
+
+  .card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 12px rgba(35,50,80,.045);
+  }
+
+  h2 {
+    font-size: 17px;
+    margin: 0 0 12px;
+  }
+
+  .objective {
+    font-size: 14px;
+    color: #526078;
+  }
+
+  .vocabulary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  .word {
+    background: #f0f4fa;
+    border-radius: 10px;
+    text-align: center;
+    padding: 11px 5px;
+  }
+
+  .word strong {
+    display: block;
+    color: #405d91;
+    font-size: 17px;
+  }
+
+  .word span {
+    font-size: 12px;
+    color: #66738a;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #64718a;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 8px;
+    background: #e9edf4;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: #5576ad;
+    transition: width .25s;
+  }
+
+  .question {
+    scroll-margin-top: 16px;
+  }
+
+  .question-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .question-number {
+    color: #5576ad;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .question-type {
+    font-size: 11px;
+    background: #eef2f8;
+    color: #687894;
+    padding: 3px 9px;
+    border-radius: 12px;
+  }
+
+  .question-text {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+
+  .question-hint {
+    font-size: 13px;
+    color: #8993a5;
+    margin-bottom: 15px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 13px;
+    border: 1.5px solid #e4e8ef;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: .15s;
+    background: white;
+    font-size: 14px;
+  }
+
+  .option:active {
+    background: #f4f7fc;
+  }
+
+  .option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .option-letter {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #f0f2f6;
+    color: #66738a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .option.selected {
+    border-color: #5576ad;
+    background: #f1f5fb;
+  }
+
+  .option.selected .option-letter {
+    background: #5576ad;
+    color: white;
+  }
+
+  .option.correct {
+    border-color: #3d9870;
+    background: #f0f8f3;
+  }
+
+  .option.correct .option-letter {
+    background: #3d9870;
+    color: white;
+  }
+
+  .option.wrong {
+    border-color: #d47777;
+    background: #fff4f3;
+  }
+
+  .option.wrong .option-letter {
+    background: #d47777;
+    color: white;
+  }
+
+  .option:has(input:disabled) {
+    cursor: default;
+  }
+
+  .explanation {
+    display: none;
+    margin-top: 13px;
+    padding: 13px;
+    background: #f5f7fa;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .explanation.show {
+    display: block;
+  }
+
+  .explanation p {
+    margin: 5px 0;
+  }
+
+  .explanation strong {
+    color: #405d91;
+  }
+
+  .explanation .reason {
+    color: #69768a;
+  }
+
+  .action-area {
+    text-align: center;
+    margin-top: 22px;
+  }
+
+  button {
+    border: none;
+    border-radius: 11px;
+    padding: 13px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  button:active {
+    transform: scale(.99);
+  }
+
+  .primary {
+    background: #405d91;
+    color: white;
+  }
+
+  .secondary {
+    background: #eef2f8;
+    color: #405d91;
+  }
+
+  button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  #result {
+    display: none;
+  }
+
+  .score-panel {
+    text-align: center;
+    padding: 22px 12px;
+    background: #f0f4fa;
+    border-radius: 13px;
+    margin-bottom: 15px;
+  }
+
+  .score {
+    font-size: 38px;
+    font-weight: 750;
+    color: #405d91;
+    line-height: 1.3;
+  }
+
+  .score-label {
+    color: #69768a;
+    font-size: 13px;
+  }
+
+  .result-message {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 18px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #a0a8b6;
+    margin-top: 25px;
+  }
+
+  @media (max-width: 380px) {
+    body {
+      padding: 16px 11px 30px;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">ENGLISH PRACTICE · 初级英语</div>
+    <h1>图书馆借还</h1>
+    <p>Borrow, Lend & Return</p>
+  </header>
+
+  <section class="card">
+    <h2>🎯 学习目标</h2>
+    <div class="objective">
+      完成本次练习后，你将能够在图书馆借书、借出书籍和归还书籍等情境中，正确区分并使用 borrow、lend 和 return。
+    </div>
+
+    <div class="vocabulary">
+      <div class="word">
+        <strong>borrow</strong>
+        <span>借入</span>
+      </div>
+      <div class="word">
+        <strong>lend</strong>
+        <span>借出</span>
+      </div>
+      <div class="word">
+        <strong>return</strong>
+        <span>归还</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="progress-info">
+      <span id="progressText">答题进度：0 / 5</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </section>
+
+  <main id="quiz"></main>
+
+  <div class="action-area" id="submitArea">
+    <button class="primary" id="submitBtn" onclick="submitQuiz()">
+      提交答案
+    </button>
+  </div>
+
+  <section class="card" id="result">
+    <h2>📊 练习结果</h2>
+
+    <div class="score-panel">
+      <div class="score" id="score">0 / 5</div>
+      <div class="score-label">本轮得分</div>
+      <div class="result-message" id="resultMessage"></div>
+    </div>
+
+    <p style="font-size:13px;color:#69768a;margin:0;">
+      每题 1 分。请查看下方逐题解析，巩固词汇用法。
+    </p>
+
+    <div class="result-actions">
+      <button class="primary hidden" id="wrongBtn" onclick="redoWrong()">
+        只练错题
+      </button>
+      <button class="secondary" onclick="restartAll()">
+        全部重做
+      </button>
+    </div>
+  </section>
+
+  <div class="footer">
+    图书馆借还 · 自主学习练习
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    type: "理解检查 · 1",
+    question: "Choose the correct word to complete the sentence.",
+    hint: "理解 borrow 的含义。",
+    sentence: "I need to ______ a book from the library.",
+    options: [
+      "lend",
+      "borrow",
+      "return",
+      "lends"
+    ],
+    answer: 1,
+    explanation: "句子表示“我需要从图书馆借一本书”。主语 I 从图书馆获得书籍，因此使用 borrow（借入）。",
+    reasons: [
+      "lend 表示把东西借给别人，方向相反。",
+      "borrow 表示从别人或某处借入，符合句意。",
+      "return 表示归还，句子没有表达归还的意思。",
+      "lends 是 lend 的第三人称单数形式，且词义不符合句意。"
+    ]
+  },
+  {
+    type: "理解检查 · 2",
+    question: "Choose the correct word to complete the sentence.",
+    hint: "理解 lend 的含义。",
+    sentence: "Tom ______ his dictionary to his classmate yesterday.",
+    options: [
+      "borrowed",
+      "returned",
+      "lent",
+      "borrows"
+    ],
+    answer: 2,
+    explanation: "句子表示“Tom 昨天把他的词典借给了同学”。Tom 是借出词典的人，因此使用 lend 的过去式 lent。",
+    reasons: [
+      "borrowed 表示借入，主语的动作方向不正确。",
+      "returned 表示归还，不符合借给同学的意思。",
+      "lent 是 lend 的过去式，表示借出，符合句意。",
+      "borrows 是一般现在时第三人称单数形式，既不符合过去时间，也不符合句意。"
+    ]
+  },
+  {
+    type: "日常情境 · 3",
+    question: "Amy is at the library. She takes a book home and plans to read it tonight.",
+    hint: "根据 Amy 的实际动作选择最合适的词。",
+    sentence: "Amy wants to ______ a novel for two weeks.",
+    options: [
+      "borrow",
+      "lend",
+      "return",
+      "lending"
+    ],
+    answer: 0,
+    explanation: "Amy 从图书馆拿书回家阅读，属于借入行为，因此使用 borrow。for two weeks 表示借阅期限。",
+    reasons: [
+      "borrow 表示从图书馆借入书籍，符合情境。",
+      "lend 表示把书借给别人，但 Amy 是借书的人。",
+      "return 表示归还书籍，而 Amy 现在正准备借书。",
+      "lending 是 lend 的现在分词形式，词义方向也不符合情境。"
+    ]
+  },
+  {
+    type: "日常情境 · 4",
+    question: "Lucy borrowed a book last week. Today, she takes it back to the library.",
+    hint: "注意 Lucy 今天正在做什么。",
+    sentence: "Lucy needs to ______ the book today.",
+    options: [
+      "lend",
+      "borrow",
+      "borrows",
+      "return"
+    ],
+    answer: 3,
+    explanation: "Lucy 上周借了书，今天把书带回图书馆，说明她正在归还书籍，因此使用 return。",
+    reasons: [
+      "lend 表示借出，Lucy 并没有把书借给别人。",
+      "borrow 表示借入，但她已经借过这本书了。",
+      "borrows 表示借入，且是第三人称单数形式，不符合归还的意思。",
+      "return 表示归还，与 take it back to the library 的情境完全对应。"
+    ]
+  },
+  {
+    type: "迁移运用 · 5",
+    question: "David is visiting his friend Peter. Peter has a camera, and David wants to use it for a school project. Peter agrees to give it to him for three days.",
+    hint: "换一个生活场景，判断 Peter 的动作。",
+    sentence: "Peter agrees to ______ David his camera.",
+    options: [
+      "borrow",
+      "return",
+      "lend",
+      "borrows"
+    ],
+    answer: 2,
+    explanation: "Peter 同意把相机借给 David 使用三天。Peter 是物品的提供者，也就是借出方，因此使用 lend。lend someone something 表示把某物借给某人。",
+    reasons: [
+      "borrow 表示借入，David 才是借入的一方。",
+      "return 表示归还，但 Peter 并不是在归还相机。",
+      "lend 表示借出，Peter 把相机交给 David 使用，符合语境。",
+      "borrows 是 borrow 的第三人称单数形式，表示借入，词义方向和语境都不符合。"
+    ]
+  }
+];
+
+let currentQuestions = [];
+let answers = {};
+let submitted = false;
+let round = 1;
+
+function renderQuiz() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+
+  currentQuestions.forEach((q, index) => {
+    const card = document.createElement("section");
+    card.className = "card question";
+    card.id = "question-" + index;
+
+    const top = document.createElement("div");
+    top.className = "question-top";
+
+    const number = document.createElement("span");
+    number.className = "question-number";
+    number.textContent = "QUESTION " + (index + 1);
+
+    const type = document.createElement("span");
+    type.className = "question-type";
+    type.textContent = q.type;
+
+    top.appendChild(number);
+    top.appendChild(type);
+
+    const prompt = document.createElement("div");
+    prompt.className = "question-text";
+    prompt.textContent = q.question;
+
+    const hint = document.createElement("div");
+    hint.className = "question-hint";
+    hint.textContent = q.hint;
+
+    const sentence = document.createElement("div");
+    sentence.style.cssText =
+      "font-size:15px;background:#f5f7fa;padding:13px;border-radius:9px;margin-bottom:15px;color:#34445d;";
+    sentence.textContent = q.sentence;
+
+    const options = document.createElement("div");
+    options.className = "options";
+
+    q.options.forEach((option, optionIndex) => {
+      const label = document.createElement("label");
+      label.className = "option";
+      label.dataset.option = optionIndex;
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "question-" + index;
+      radio.value = optionIndex;
+
+      radio.checked = answers[index] === optionIndex;
+      radio.disabled = submitted;
+
+      radio.addEventListener("change", () => {
+        if (submitted) return;
+        answers[index] = optionIndex;
+        updateProgress();
+        updateSelection(index);
+      });
+
+      const letter = document.createElement("span");
+      letter.className = "option-letter";
+      letter.textContent = String.fromCharCode(65 + optionIndex);
+
+      const text = document.createElement("span");
+      text.textContent = option;
+
+      label.appendChild(radio);
+      label.appendChild(letter);
+      label.appendChild(text);
+
+      if (answers[index] === optionIndex) {
+        label.classList.add("selected");
+      }
+
+      options.appendChild(label);
+    });
+
+    const explanation = document.createElement("div");
+    explanation.className = "explanation";
+    explanation.id = "explanation-" + index;
+
+    card.appendChild(top);
+    card.appendChild(prompt);
+    card.appendChild(hint);
+    card.appendChild(sentence);
+    card.appendChild(options);
+    card.appendChild(explanation);
+
+    quiz.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function updateSelection(index) {
+  const card = document.getElementById("question-" + index);
+  const options = card.querySelectorAll(".option");
+
+  options.forEach((option, optionIndex) => {
+    option.classList.toggle(
+      "selected",
+      answers[index] === optionIndex
+    );
+  });
+}
+
+function updateProgress() {
+  const completed = Object.keys(answers).length;
+  const total = currentQuestions.length;
+  const percentage = Math.round(completed / total * 100);
+
+  document.getElementById("progressText").textContent =
+    "答题进度：" + completed + " / " + total;
+
+  document.getElementById("progressPercent").textContent =
+    percentage + "%";
+
+  document.getElementById("progressBar").style.width =
+    percentage + "%";
+}
+
+function submitQuiz() {
+  if (submitted) return;
+
+  const unanswered = currentQuestions
+    .map((q, index) => index)
+    .filter(index => answers[index] === undefined);
+
+  if (unanswered.length > 0) {
+    const numbers = unanswered
+      .map(index => index + 1)
+      .join("、");
+
+    alert("你还有第 " + numbers + " 题未完成，请完成所有题目后再交卷。");
+
+    const firstMissing = document.getElementById(
+      "question-" + unanswered[0]
+    );
+
+    firstMissing.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    return;
+  }
+
+  submitted = true;
+
+  let score = 0;
+  const wrongQuestions = [];
+
+  currentQuestions.forEach((q, index) => {
+    const selected = answers[index];
+    const correct = selected === q.answer;
+
+    if (correct) {
+      score++;
+    } else {
+      wrongQuestions.push(q);
+    }
+
+    const card = document.getElementById("question-" + index);
+    const options = card.querySelectorAll(".option");
+
+    options.forEach((option, optionIndex) => {
+      const radio = option.querySelector("input");
+      radio.disabled = true;
+
+      if (optionIndex === q.answer) {
+        option.classList.add("correct");
+      }
+
+      if (optionIndex === selected && !correct) {
+        option.classList.add("wrong");
+      }
+
+      option.classList.remove("selected");
+    });
+
+    const explanation = document.getElementById(
+      "explanation-" + index
+    );
+
+    let html = "";
+
+    html += "<p><strong>" +
+      (correct ? "✓ 回答正确" : "✗ 回答错误") +
+      "</strong></p>";
+
+    html += "<p>你的选择：" +
+      String.fromCharCode(65 + selected) +
+      ". " + escapeHTML(q.options[selected]) +
+      "</p>";
+
+    html += "<p>正确答案：" +
+      String.fromCharCode(65 + q.answer) +
+      ". " + escapeHTML(q.options[q.answer]) +
+      "</p>";
+
+    html += "<p><strong>正确依据：</strong>" +
+      escapeHTML(q.explanation) +
+      "</p>";
+
+    html += "<p><strong>选项辨析：</strong></p>";
+
+    q.options.forEach((option, optionIndex) => {
+      html += "<p class='reason'>" +
+        String.fromCharCode(65 + optionIndex) +
+        ". " + escapeHTML(q.reasons[optionIndex]) +
+        "</p>";
+    });
+
+    explanation.innerHTML = html;
+    explanation.classList.add("show");
+  });
+
+  document.getElementById("score").textContent =
+    score + " / " + currentQuestions.length;
+
+  const message = document.getElementById("resultMessage");
+
+  if (score === currentQuestions.length) {
+    message.textContent = "太棒了！全部答对，掌握得很好！";
+  } else if (score >= Math.ceil(currentQuestions.length * 0.6)) {
+    message.textContent = "做得不错！继续巩固容易混淆的词汇。";
+  } else {
+    message.textContent = "别着急！认真阅读解析，再练习一次吧。";
+  }
+
+  document.getElementById("wrongBtn").classList.toggle(
+    "hidden",
+    wrongQuestions.length === 0
+  );
+
+  document.getElementById("submitArea").classList.add("hidden");
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function resetRound(questionsForRound) {
+  currentQuestions = questionsForRound;
+  answers = {};
+  submitted = false;
+  round++;
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("submitArea").classList.remove("hidden");
+
+  renderQuiz();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function redoWrong() {
+  if (!submitted) return;
+
+  const wrongQuestions = currentQuestions.filter((q, index) => {
+    return answers[index] !== q.answer;
+  });
+
+  if (wrongQuestions.length === 0) return;
+
+  resetRound(wrongQuestions);
+}
+
+function restartAll() {
+  resetRound(questions);
+}
+
+currentQuestions = questions;
+renderQuiz();
+</script>
+
+</body>
+</html>
